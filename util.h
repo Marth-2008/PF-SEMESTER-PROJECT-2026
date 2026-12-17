@@ -480,16 +480,16 @@ string Num2Str(int number);
 
 //===============================mine function
 
-inline void DrawBigString(float x, float y, string str, float* color, float size, float set) {
-    glPushMatrix();
-    glTranslatef(x, y, 0);
-    glScalef(size, size, 1.0);
-    glColor3fv(color);
-    glLineWidth(set);
-    for (int i = 0; i < str.length(); i++) {
-        glutStrokeCharacter(GLUT_STROKE_ROMAN, str[i]);
-    }
-    glPopMatrix();
-}
+// inline void DrawBigString(float x, float y, string str, float* color, float size, float set) {
+//     glPushMatrix();
+//     glTranslatef(x, y, 0);
+//     glScalef(size, size, 1.0);
+//     glColor3fv(color);
+//     glLineWidth(set);
+//     for (int i = 0; i < str.length(); i++) {
+//         glutStrokeCharacter(GLUT_STROKE_ROMAN, str[i]);
+//     }
+//     glPopMatrix();
+// }
 
 #endif /* UTIL_H_ */

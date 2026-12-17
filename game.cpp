@@ -10,19 +10,19 @@
 //  This is the main file you will edit to build your game.
 //  Read the comments carefully – every section is explained.
 // ============================================================
-#include "myimage.h"
+#include <FreeImage.h>  // image rendering
+#include <map>         // image rendering
 #include "util.h"    // drawing helpers (DrawCircle, DrawSquare, etc.)
 #include <iostream>  // for cout / cin
 #include <string>    // for string
 #include <cmath>     // for cos, sin, sqrt, etc.
 
 using namespace std;
- int demospeed=0;
-// int person;
-// int cars;
+ int demospeed=0;                     // controlling speed in the time function for demo car
+
 
 bool colorsle=false;                           ///  for slecting color of the car
-bool intro=true;
+bool intro=true;                           //// variable for the first  page shown
 bool game=false;
 bool gameend =false;
 
@@ -35,10 +35,12 @@ int score = 0;
 
 int counttime=0;                              //for the time in game
  int timeleft=180;
-  ///random number
-
+  
+/// @brief control the movement bool
 bool movingLeft = true,movingup=false;
-bool movingLeft1 = true,movingup1=false;
+bool movingLeft1 = true,movingup1=false;     
+bool movingLeft2 = true,movingup2=false;
+bool movingLeft3 = true,movingup3=false;
 
 
 
@@ -55,23 +57,100 @@ int rx1=1, ry1 =7;
 int rx2=18, ry2 =2;
 
 
-int dropx=1,dropy=19;
+int dropx=1,dropy=19;  ////drop position
 
 
 
-int colY=19 , rowX=0;    ///   for main car
+int colY=19 , rowX=0;    ///   for main car location
 
+ /// demo car four location
 
  int col2y=14,row2x=13;
+ int col3y=14,row3x=13;
+ int col4y=14,row4x=13;
+ int col5y=14,row5x=13;
+ 
 
- int col3y=12,row3x=2;
-
-
+ 
 
 
 
 int movecount=0;  //for changing movement of car
 int movecount1=0;  //for changing movement of car
+int movecount2=0;  //for changing movement of car
+int movecount3=0;  //for changing movement of car
+
+
+
+bool police=false;     ////  assing ti key d to enable it
+int movecountpolice=0;  // for police car
+int colpy=14,rowpx=15;  ///////police car
+bool movingLeftp = true,movingupp=false;
+
+///==================for sting size and image rendering this function is made by claud
+
+
+GLuint GetTexture(const char* filename)
+{
+    static map<string, GLuint> cache;
+    if (cache.count(filename)) return cache[filename];
+
+    FREE_IMAGE_FORMAT fif = FreeImage_GetFileType(filename, 0);
+    if (fif == FIF_UNKNOWN) fif = FreeImage_GetFIFFromFilename(filename);
+    if (fif == FIF_UNKNOWN) return 0;
+
+    FIBITMAP* dib = FreeImage_Load(fif, filename);
+    FIBITMAP* dib32 = FreeImage_ConvertTo32Bits(dib);
+    int w = FreeImage_GetWidth(dib32);
+    int h = FreeImage_GetHeight(dib32);
+    BYTE* data = FreeImage_GetBits(dib32);
+
+    GLuint tex = 0;
+    glGenTextures(1, &tex);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, data);
+
+    FreeImage_Unload(dib32);
+    FreeImage_Unload(dib);
+    cache[filename] = tex;
+    return tex;
+}
+void DrawImageFile(const char* filename, float x, float y, float width, float height)
+{
+    GLuint tex = GetTexture(filename);
+    if (tex == 0) return;
+
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0, 0); glVertex2f(x, y);
+    glTexCoord2f(1, 0); glVertex2f(x + width, y);
+    glTexCoord2f(1, 1); glVertex2f(x + width, y + height);
+    glTexCoord2f(0, 1); glVertex2f(x, y + height);
+    glEnd();
+    glDisable(GL_TEXTURE_2D);
+}
+inline void DrawBigString(float x, float y, string str, float* color, float size, float set) {
+    glPushMatrix();
+    glTranslatef(x, y, 0);
+    glScalef(size, size, 1.0);
+    glColor3fv(color);
+    glLineWidth(set);
+    for (int i = 0; i < str.length(); i++) {
+        glutStrokeCharacter(GLUT_STROKE_ROMAN, str[i]);
+    }
+    glPopMatrix();
+}
+
+
+
+///==================for sting size and image rendering this function is made by claud
+
+
+
+
 
 
 void SetCanvasSize(int width, int height) {
@@ -82,19 +161,18 @@ void SetCanvasSize(int width, int height) {
     glLoadIdentity();
 }
 
-//  int randomno(int row2x ,int col2y){
+ void randomno(int row2x ,int col2y){
 
-//          do{
-//       row2x= rand()% 19;
-//        col2y= rand()% 19;}while(arr[row2x][col2y]==1 || arr[row2x][col2y]==2||
-//     arr[row2x][col2y]==3 ||     arr[row2x][col2y]==4   ||   arr[row2x][col2y]==5||
-// arr[row2x][col2y]==6);
+     do{
+      row2x= rand()% 19;
+       col2y= rand()% 19;
+                          }while(arr[row2x][col2y]==1 || arr[row2x][col2y]==2||
+    arr[row2x][col2y]==3 ||     arr[row2x][col2y]==4   ||   arr[row2x][col2y]==5||
+arr[row2x][col2y]==6||arr[row2x][col2y]==7 ||arr[row2x][col2y]==8 ||arr[row2x][col2y]==9);
 
-  
-        
-//          return row2x,col2y;
+  }
 
-//     }
+//          
 void arryclear(){
     for( int i =0 ;i<20 ; i++){
         for( int j= 0 ; j < 20; j++){
@@ -115,20 +193,27 @@ void restartgame()
     colY = 19;
 
     // Reset demo cars
-    row2x = 13;
-    col2y = 14;
+    int col2y=14,row2x=13;
+ int col3y=12,row3x=2;
+ int col4y=12,row4x=4;
+ int col5y=12,row5x=3;
 
-    row3x = 2;
-    col3y = 12;
 
     movingLeft = true;
     movingup = false;
 
     movingLeft1 = true;
     movingup1 = false;
+bool movingLeft2 = true,
+movingup2=false;
+bool movingLeft3 = true,
+movingup3=false;
 
-    movecount = 0;
-    movecount1 = 0;
+  int movecount=0;  //for changing movement of car
+int movecount1=0;  //for changing movement of car
+int movecount2=0;  //for changing movement of car
+int movecount3=0;
+
 
     // Reset people
     rx = 4; ry = 4;
@@ -161,10 +246,12 @@ void restartgame()
 
 void drawCar() {
     // DrawSquare(rowX * box, colY * box, 40, colors[GREEN]);
-    
-int carX = rowX * box;
-int carY = colY * box;
+  
+   int carX = rowX * box;
+   int carY = colY * box;
  arr[rowX][colY]=5;
+
+ 
 // DrawImageFile("c1.jpeg",carX,carY,40,40);
 if(color=="red" ){
  DrawSquare(carX, carY,40,  colors[RED]);}
@@ -180,11 +267,23 @@ if(color=="red" ){
 
    
 }
+
+
 void collisioncar(){
-//======================================================================car
+
+///=========================================================================================police car
+
+    if(arr[rowX][colY] ==arr[rowpx][colpy] && score>15 && police){      score-=10;
+   
+    rowX=0;colY=19;}
 
 
-    if(arr[rowX][colY] ==arr[row2x][col2y]){      score-=5;
+
+
+//======================================================================car collision cheak
+
+
+    if(arr[rowX][colY] ==arr[row2x][col2y] ){      score-=5;
    
     
      do{
@@ -192,13 +291,14 @@ void collisioncar(){
        col2y= rand()% 19;
                           }while(arr[row2x][col2y]==1 || arr[row2x][col2y]==2||
     arr[row2x][col2y]==3 ||     arr[row2x][col2y]==4   ||   arr[row2x][col2y]==5||
-arr[row2x][col2y]==6||arr[row2x][col2y]==7);
+arr[row2x][col2y]==6||arr[row2x][col2y]==7 ||arr[row2x][col2y]==8 ||arr[row2x][col2y]==9);
 
   }
+// randomno(row2x,col2y);}
    //===============================================cccc2
  
  
-   if(arr[rowX][colY] ==arr[row3x][col3y]){      score-=5;
+   if(arr[rowX][colY] ==arr[row3x][col3y] && score>=0){      score-=5;
    
     
      do{
@@ -206,50 +306,82 @@ arr[row2x][col2y]==6||arr[row2x][col2y]==7);
        col3y= rand()% 19;
                           }while(arr[row3x][col3y]==1 || arr[row3x][col3y]==2||
     arr[row3x][col3y]==3 ||     arr[row3x][col3y]==4   ||   arr[row3x][col3y]==5||
-arr[row3x][col3y]==6 || arr[row3x][col3y]==7);
+arr[row3x][col3y]==6 || arr[row3x][col3y]==7 || arr[row3x][col3y]==8|| arr[row3x][col3y]==9);
+
+  }
+
+// randomno(row3x,col3y);}
+  ////==========================================================car 3
+
+   if(arr[rowX][colY] ==arr[row4x][col4y] && score>=40){      score-=5;
+   
+    
+     do{
+      row4x= rand()% 19;
+       col4y= rand()% 19;
+                          }while(arr[row4x][col4y]==1 || arr[row4x][col3y]==2||
+    arr[row4x][col4y]==3 ||     arr[row4x][col4y]==4   ||   arr[row4x][col4y]==5||
+arr[row4x][col4y]==6 || arr[row4x][col4y]==7 || arr[row4x][col4y]==8|| arr[row4x][col4y]==9);
 
   }
    
+//=====================================================================================car4
+ if(arr[rowX][colY] ==arr[row5x][col5y] && score>=55){      score-=5;
+   
+    
+     do{
+      row5x= rand()% 19;
+       col5y= rand()% 19;
+                          }while(arr[row5x][col5y]==1 || arr[row5x][col5y]==2||
+    arr[row5x][col5y]==3 ||     arr[row5x][col5y]==4   ||   arr[row5x][col5y]==5||
+arr[row5x][col5y]==6 || arr[row5x][col5y]==7 || arr[row5x][col5y]==8|| arr[row5x][col5y]==9);
 
-//======================================================================person
+  }
+  //=========================================================================================
+  //====================================================================================
+//======================================================================person collision cheak
 
-    if(  arr[rowX][colY] == arr[rx][ry]){       score-=5;
+    if( ( arr[rowX][colY] == arr[rx][ry] )&& pick==false){       score-=5;
     
      
     do{
       rx= rand()% 19;
        ry= rand()% 19;}while(arr[rx][ry]==1 || arr[rx][ry]==2  || arr[rx][ry]==3 
-    || arr[rx][ry]==4|| arr[rx][ry]==5  || arr[rx][ry]==6 ||arr[rx][ry]==6);
+    || arr[rx][ry]==4|| arr[rx][ry]==5  || arr[rx][ry]==6 ||arr[rx][ry]==6
+||arr[rx][ry]==7||arr[rx][ry]==8||arr[rx][ry]==9);
 
   
   }
 //====================================================p2
-if(  arr[rowX][colY] == arr[rx1][ry1]){       score-=5;
+if(  arr[rowX][colY] == arr[rx1][ry1] && pick1==false){       score-=5;
     
      
     do{
       rx1= rand()% 19;
        ry1= rand()% 19;}while(arr[rx1][ry1]==1 || arr[rx1][ry1]==2  || arr[rx1][ry1]==3 
-    || arr[rx1][ry1]==4|| arr[rx1][ry1]==5  || arr[rx1][ry1]==6 ||arr[rx1][ry1]==6);
+    || arr[rx1][ry1]==4|| arr[rx1][ry1]==5  || arr[rx1][ry1]==6 ||arr[rx1][ry1]==6
+||arr[rx1][ry1]==7||arr[rx1][ry1]==8||arr[rx1][ry1]==9);
 
   
   }
 
 //======================================================================p3
-if(  arr[rowX][colY] == arr[rx2][ry2]){       score-=5;
+if(  arr[rowX][colY] == arr[rx2][ry2] && pick2==false){       score-=5;
     
      
     do{
       rx2= rand()% 19;
        ry2= rand()% 19;}while(arr[rx2][ry2]==1 || arr[rx2][ry2]==2  || arr[rx2][ry2]==3 
-    || arr[rx2][ry2]==4|| arr[rx2][ry2]==5  || arr[rx2][ry2]==6  || arr[rx2][ry2]==7);
+    || arr[rx2][ry2]==4|| arr[rx2][ry2]==5  || arr[rx2][ry2]==6  || arr[rx2][ry2]==7
+ || arr[rx2][ry2]==8 || arr[rx2][ry2]==9);
 
   
   }
 }
 
 void democar(){
-
+  if (true){
+    
     int car2x = (row2x * box);
 int car2y = (col2y * box);
  arr[row2x][col2y]=6;
@@ -264,10 +396,10 @@ int car2y = (col2y * box);
 
     DrawString(car2x+8,car2y+10," car",colors[BLACK]);//string
 
-
+  }
 
     //=======================cc2
-
+   if (score>=0){
     int car3x = (row3x * box);
 int car3y = (col3y * box);
  arr[row3x][col3y]=7;
@@ -281,17 +413,144 @@ int car3y = (col3y * box);
     DrawCircle(car3x +35,car3y,5,colors[BLACK]);//tyre
 
     DrawString(car3x+8,car3y+10," car",colors[BLACK]);//string
+   }
 
+//=====================================================cc3
+ if (score>=40){
+
+ int car4x = (row4x * box);
+int car4y = (col4y * box);
+ arr[row4x][col4y]=8;
+
+ DrawSquare(car4x, car4y,40,  colors[BLUE]);
+
+    DrawSquare(car4x+12,car4y+20,20,colors[BLACK]);//roof
+
+    DrawCircle(car4x+9,car4y,5,colors[BLACK]);//tyre
+
+    DrawCircle(car4x +35,car4y,5,colors[BLACK]);//tyre
+
+    DrawString(car4x+8,car4y+10," car",colors[BLACK]);//string}
+//=============================================================================cc4
+ if (score>=55){
+int car5x = (row5x * box);
+int car5y = (col5y * box);
+ arr[row5x][col5y]=9;
+
+ DrawSquare(car5x, car5y,40,  colors[BLUE]);
+
+    DrawSquare(car5x+12,car5y+20,20,colors[BLACK]);//roof
+
+    DrawCircle(car5x+9,car5y,5,colors[BLACK]);//tyre
+
+    DrawCircle(car5x +35,car5y,5,colors[BLACK]);//tyre
+
+    DrawString(car5x+8,car5y+10," car",colors[BLACK]);//string}
+
+}
+}
 }
 
 
+void policecar(){
+    if (score>=10 && police){
+        
 
+    int carpx = (rowpx * box);
+int carpy = (colpy * box);
+ arr[rowpx][colpy]=10;
+
+ DrawSquare(carpx, carpy,40,  colors[GREEN]);
+
+    DrawSquare(carpx+12,carpy+20,20,colors[BLACK]);//roof
+
+    DrawCircle(carpx+9,carpy,5,colors[BLACK]);//tyre
+
+    DrawCircle(carpx +35,carpy,5,colors[BLACK]);//tyre
+
+    DrawString(carpx+8,carpy+10," car",colors[BLACK]);//string
+
+    }}
+
+ void movepolicecar(){
+ if (score>=10 && police){
+    
+int x=rowpx,y=colpy;
+
+
+    
+    if (movingLeftp && movecountpolice<=2  ) {
+        
+
+  
+   rowpx -= 1;  
+        
+
+        if ( x-2<0|| arr[x-2][y]==1  ||  arr[x-2][y]==2 || arr[x-2][y]==3  || arr[x-2][y]==4
+         || arr[x-2][y]==6 ||arr[x-2][y]==7 ||arr[x-2][y]==8
+        ||arr[x-2][y]==9) {
+          
+          
+            movingLeftp = false; 
+            movecountpolice++;
+        }
+
+
+    } else if(movingLeftp==false && movecountpolice<=2) {
+        rowpx += 1;            
+        if (    x+2>19 ||arr[x+2][y]==1  ||  arr[x+2][y]==2   ||arr[x+2][y]==3  ||arr[x+2][y]==4
+        ||arr[x+2][y]==6 ||arr[x+2][y]==7||arr[x+2][y]==8
+    ||arr[x+2][y]==9) {
+     
+            movingLeftp = true; 
+             movecountpolice++;
+        }
+    }
+
+
+
+    if (movingupp && movecountpolice>2  ) {
+        
+
+  
+   colpy -= 1;  
+        
+
+        if (y-2<0  || arr[x][y-2]==1  ||  arr[x][y-2]==2  ||  arr[x][y-2]==3 ||  arr[x][y-2]==4
+          ||  arr[x][y-2]==6   ||  arr[x][y-2]==7  ||  arr[x][y-2]==8
+         ||  arr[x][y-2]==9) {
+       
+            movingupp = false; 
+            movecountpolice++;
+        }
+
+
+    } else if(movingupp==false && movecountpolice>2) {
+        colpy += 1;
+
+        if (  y+2>19 ||arr[x][y+2]==1  ||  arr[x][y+2]==2  ||  arr[x][y+2]==3 ||  arr[x][y+2]==4
+          ||  arr[x][y+2]==6 ||arr[x][y+2]==7||arr[x][y+2]==8
+        ||arr[x][y+2]==9) {
+     
+            movingupp = true; 
+             movecountpolice++;
+        }
+
+        if(movecountpolice>=5){movecountpolice=rand()% 5; 
+        
+        }
+    }
+
+     }
+
+    }
 
 
 
 
 
 void movedemocar() {
+     if (true){
 int x=row2x,y=col2y;
 
 
@@ -300,26 +559,30 @@ int x=row2x,y=col2y;
         
 
   
-   row2x -= 1;  
+  
         
 
-        if ( x-2<0|| arr[x-2][y]==1  ||  arr[x-2][y]==2 || arr[x-2][y]==3  || arr[x-2][y]==4
-         || arr[x-2][y]==5 || arr[x-2][y]==6 ||arr[x-2][y]==7 ) {
+        if ( x-1<0|| arr[x-1][y]==1  ||  arr[x-1][y]==2 || arr[x-1][y]==3  || arr[x-1][y]==4
+         || arr[x-1][y]==5 || arr[x-1][y]==6 ||arr[x-1][y]==7 ||arr[x-1][y]==8
+        ||arr[x-1][y]==9) {
           
           
             movingLeft = false; 
             movecount++;
         }
+        else{ row2x -= 1;  }
 
 
     } else if(movingLeft==false && movecount<=2) {
-        row2x += 1;            
-        if (    x+2>19 ||arr[x+2][y]==1  ||  arr[x+2][y]==2   ||arr[x+2][y]==3  ||arr[x+2][y]==4
-        ||arr[x+2][y]==5||arr[x+2][y]==6 ||arr[x+2][y]==7) {
+                 
+        if (    x+1>19 ||arr[x+1][y]==1  ||  arr[x+1][y]==2   ||arr[x+1][y]==3  ||arr[x+1][y]==4
+        ||arr[x+1][y]==5||arr[x+1][y]==6 ||arr[x+1][y]==7||arr[x+1][y]==8
+    ||arr[x+1][y]==9) {
      
             movingLeft = true; 
              movecount++;
         }
+        else{ row2x += 1;  }
     }
 
 
@@ -327,38 +590,45 @@ int x=row2x,y=col2y;
     if (movingup && movecount>2  ) {
         
 
-  
-   col2y -= 1;  
-        
+ 
 
-        if (y-2<0  || arr[x][y-2]==1  ||  arr[x][y-2]==2  ||  arr[x][y-2]==3 ||  arr[x][y-2]==4
-         ||  arr[x][y-2]==5 ||  arr[x][y-2]==6   ||  arr[x][y-2]==7 ) {
+        if (y-1<0  || arr[x][y-1]==1  ||  arr[x][y-1]==2  ||  arr[x][y-1]==3 ||  arr[x][y-1]==4
+         ||  arr[x][y-1]==5 ||  arr[x][y-1]==6   ||  arr[x][y-1]==7  ||  arr[x][y-1]==8
+         ||  arr[x][y-1]==9) {
        
             movingup = false; 
             movecount++;
         }
+     else{ 
+   col2y -= 1;  
+        }
 
+    } 
+    else if(movingup==false && movecount>2) {
+        
 
-    } else if(movingup==false && movecount>2) {
-        col2y += 1;
-
-        if (  y+2>19 ||arr[x][y+2]==1  ||  arr[x][y+2]==2  ||  arr[x][y+2]==3 ||  arr[x][y+2]==4
-         ||  arr[x][y+2]==5 ||  arr[x][y+2]==6 ||arr[x][y+2]==7) {
+        if (  y+1>19 ||arr[x][y+1]==1  ||  arr[x][y+1]==2  ||  arr[x][y+1]==3 ||  arr[x][y+1]==4
+         ||  arr[x][y+1]==5 ||  arr[x][y+1]==6 ||arr[x][y+1]==7||arr[x][y+1]==8
+        ||arr[x][y+1]==9) {
      
             movingup = true; 
              movecount++;
         }
+        else{col2y += 1;}
 
-        if(movecount>=5){movecount=rand()% 5; 
-        
+       
         }
+     if(movecount>=5){movecount=rand()% 5; 
+        
     }
 
-
+     }
 
 ///========================================================================================================
 //=================================================================================================car2
-int x1=row3x,y1=col3y;
+
+ if (score>=0){
+    int x1=row3x,y1=col3y;
 
 
     
@@ -366,26 +636,29 @@ int x1=row3x,y1=col3y;
         
 
   
-   row3x -= 1;  
         
 
         if ( x1-2<0|| arr[x1-2][y1]==1  ||  arr[x1-2][y1]==2 || arr[x1-2][y1]==3  || arr[x1-2][y1]==4
-         || arr[x1-2][y1]==5 || arr[x1-2][y1]==6 || arr[x1-2][y1]==7 ) {
+         || arr[x1-2][y1]==5 || arr[x1-2][y1]==6 || arr[x1-2][y1]==7 || arr[x1-2][y1]==8
+        || arr[x1-2][y1]==9) {
           
           
             movingLeft1 = false; 
             movecount1++;
         }
-
+     else{
+   row3x -= 1;  }
 
     } else if(movingLeft1==false && movecount1<=2) {
-        row3x += 1;            
+                
         if (    x1+2>19 ||arr[x1+2][y1]==1  ||  arr[x1+2][y1]==2   ||arr[x1+2][y1]==3  ||arr[x1+2][y1]==4
-        ||arr[x1+2][y1]==5||arr[x1+2][y1]==6||arr[x1+2][y1]==7) {
+        ||arr[x1+2][y1]==5||arr[x1+2][y1]==6||arr[x1+2][y1]==7 ||arr[x1+2][y1]==8
+    ||arr[x1+2][y1]==9) {
      
             movingLeft1 = true; 
              movecount1++;
         }
+        else{ row3x += 1;   }
     }
 
 
@@ -393,34 +666,186 @@ int x1=row3x,y1=col3y;
     if (movingup1 && movecount1>2  ) {
         
 
-  
-   col3y -= 1;  
+   
         
 
         if (y1-2<0  || arr[x1][y1-2]==1  ||  arr[x1][y1-2]==2  ||  arr[x1][y1-2]==3 ||  arr[x1][y1-2]==4
-         ||  arr[x1][y1-2]==5 ||  arr[x1][y1-2]==6  ||  arr[x1][y1-2]==7 ) {
+         ||  arr[x1][y1-2]==5 ||  arr[x1][y1-2]==6  ||  arr[x1][y1-2]==7  ||  arr[x1][y1-2]==8
+         ||  arr[x1][y1-2]==9) {
        
             movingup1 = false; 
             movecount1++;
         }
+        else{
+   col3y -= 1; }
 
 
     } else if(movingup1==false && movecount1>2) {
-        col3y += 1;
-
-        if (  y1+2>19 ||arr[x1][y1+2]==1  ||  arr[x1][y1+2]==2  ||  arr[x1][y1+2]==3 ||  arr[x1][y+2]==4
-         ||  arr[x1][y1+2]==5 ||  arr[x1][y1+2]==6 ||  arr[x1][y1+2]==7) {
+       
+        if (  y1+2>19 ||arr[x1][y1+2]==1  ||  arr[x1][y1+2]==2  ||  arr[x1][y1+2]==3 ||  arr[x1][y1+2]==4
+         ||  arr[x1][y1+2]==5 ||  arr[x1][y1+2]==6 ||  arr[x1][y1+2]==7||  arr[x1][y1+2]==8
+        ||  arr[x1][y1+2]==9) {
      
             movingup1 = true; 
              movecount1++;
         }
+        else{ col3y += 1;
+}
 
-        if(movecount1>=5){movecount1=rand()% 5; 
+      
+        
+        }
+    
+  if(movecount1>=5){movecount1=rand()% 5; }}
+    //===================================================================================cc3
+     if (score>=40){
+    
+    int x2=row4x,y2=col4y;
+
+
+    
+    if (movingLeft2 && movecount2<=2  ) {
+        
+
+  
+   
+        
+
+        if ( x2-2<0|| arr[x2-2][y2]==1  ||  arr[x2-2][y2]==2 || arr[x2-2][y2]==3  || arr[x2-2][y2]==4
+         || arr[x2-2][y2]==5 || arr[x2-2][y2]==6 || arr[x2-2][y2]==7 || arr[x2-2][y2]==8
+        || arr[x2-2][y2]==9 ) {
+          
+          
+            movingLeft2 = false; 
+            movecount2++;
+        }
+        else{ row4x -= 1; }
+
+
+    } else if(movingLeft2==false && movecount2<=2) {
+                    
+        if (    x2+2>19 ||arr[x2+2][y2]==1  ||  arr[x2+2][y2]==2   ||arr[x2+2][y2]==3  ||arr[x2+2][y2]==4
+        ||arr[x2+2][y2]==5||arr[x2+2][y2]==6||arr[x2+2][y2]==7||arr[x2+2][y2]==8
+    ||arr[x2+2][y2]==9) {
+     
+            movingLeft2 = true; 
+             movecount2++;
+        }
+        else{row4x += 1;}
+    }
+
+
+
+    if (movingup2 && movecount2>2  ) {
+        
+
+  
+     
+        
+
+        if (y2-1<0  || arr[x2][y2-1]==1  ||  arr[x2][y2-1]==2  ||  arr[x2][y2-1]==3 ||  arr[x2][y2-1]==4
+         ||  arr[x2][y2-1]==5 ||  arr[x2][y2-1]==6  ||  arr[x2][y2-1]==7  ||  arr[x2][y2-1]==8
+         ||  arr[x2][y2-1]==9) {
+       
+            movingup2 = false; 
+            movecount2++;
+        }
+        else{col4y -= 1;}
+
+
+    } else if(movingup2==false && movecount2>2) {
+       
+
+        if (  y2+1>19 ||arr[x2][y2+1]==1  ||  arr[x2][y2+1]==2  ||  arr[x2][y2+1]==3 ||  arr[x2][y2+1]==4
+         ||  arr[x2][y2+1]==5 ||  arr[x2][y2+1]==6 ||  arr[x2][y2+1]==7 ||  arr[x2][y2+1]==8
+        ||  arr[x2][y2+1]==9) {
+     
+            movingup2 = true; 
+             movecount2++;
+        }
+        else{ col4y += 1;}
+
+        if(movecount2>=5){movecount2=rand()% 5; 
         
         }
     }
-}  
+     }
+    
+    //===================================================================================cc4
+     if (score>=55){
+    int x3=row5x,y3=col5y;
 
+
+    
+    if (movingLeft3 && movecount3<=2  ) {
+        
+
+  
+ 
+        
+
+        if ( x3-1<0|| arr[x3-1][y3]==1  ||  arr[x3-1][y3]==2 || arr[x3-1][y3]==3  || arr[x3-1][y3]==4
+         || arr[x3-1][y3]==5 || arr[x3-1][y3]==6 ||arr[x3+1][y3]==7 ||arr[x3+1][y3]==8
+        ||arr[x3+1][y3]==9) {
+            
+          
+          
+            movingLeft3 = false; 
+            movecount3++;
+        }
+        else{  row5x -= 1;  }
+
+
+    } else if(movingLeft3==false && movecount3<=2) {
+               
+        if (    x3+1>19 ||arr[x3+1][y3]==1  ||  arr[x3+1][y3]==2   ||arr[x3+1][y3]==3  ||arr[x3+1][y3]==4
+        ||arr[x3+1][y3]==5||arr[x3+1][y3]==6||arr[x3+1][y3]==7   ||arr[x3+1][y3]==8
+    ||arr[x3+1][y3]==9) {
+     
+            movingLeft3 = true; 
+             movecount3++;
+        }
+        else{row5x += 1;     }
+    }
+
+
+
+    if (movingup3 && movecount3>2  ) {
+        
+
+  
+   
+        
+
+        if (y3-1<0  || arr[x3][y3-1]==1  ||  arr[x3][y3-1]==2  ||  arr[x3][y3-1]==3 ||  arr[x3][y3-1]==4
+         ||  arr[x3][y3-1]==5 ||  arr[x3][y3-1]==6  ||  arr[x3][y3-1]==7  ||  arr[x3][y3-1]==8
+         ||  arr[x3][y3-1]==9) {
+       
+            movingup3 = false; 
+            movecount3++;
+        }
+        else{ col5y -= 1; }
+
+
+    } else if(movingup3==false && movecount3>2) {
+       
+
+        if (  y3+1>19 ||arr[x3][y3+1]==1  ||  arr[x3][y3+1]==2  ||  arr[x3][y3+1]==3 ||  arr[x3][y3+1]==4
+         ||  arr[x3][y3+1]==5 ||  arr[x3][y3+1]==6 ||  arr[x3][y3+1]==7 ||  arr[x3][y3+1]==8 || 
+          arr[x3][y3+1]==9) {
+     
+            movingup3 = true; 
+             movecount3++;
+        }
+        else{ col5y += 1;}
+
+        if(movecount3>=5){movecount3=rand()% 5; 
+        
+        }
+    }
+
+}  
+}
 
 
 
@@ -470,15 +895,16 @@ glClearColor(0.7, 0.7,0.7, 1.0);
  //===========================================================================================star game
  if(game && gameend==false && colorsle){
     glClearColor(0.0, 0.0, 0.0, 1.0);
-    glClear(GL_COLOR_BUFFER_BIT);  
+    glClear(GL_COLOR_BUFFER_BIT); 
+
      arryclear();                 // clear arry
 
     DrawSquare(0,0,1100,colors[BURLY_WOOD]);
     // Display the player's score in the top-left area
     DrawBigString(850, 400, "SCORE = " + Num2Str(score), colors[BLACK],0.1,4);
      DrawBigString(850, 350, "TIME = " + Num2Str(timeleft), colors[BLACK],0.1,4);
-    DrawBigString(810,100,"'Everything seem impossible",colors[RED],0.1,3);
-    DrawBigString(810,50,"until it done!'",colors[RED],0.1,3);
+    DrawBigString(810,100,"'Everything seems impossible",colors[RED],0.1,4);
+    DrawBigString(810,50,"until it is done!'",colors[RED],0.1,4);
    
     
     for(int i=0 ; i<20 ; i++){
@@ -726,6 +1152,7 @@ if(pick || pick1 ||pick2){
    
    
    democar();
+   policecar();
    
    collisioncar();
 
@@ -831,7 +1258,7 @@ void PrintableKeys(unsigned char key, int x, int y) {
 
      // Press Escape (ASCII 27) to close the game
      
-    if(key=='q'|| key=='Q'){gameend=true;}
+    if(key=='q'|| key=='Q' ){gameend=true;}
     if (key == 27) {
         exit(0);
     }
@@ -848,6 +1275,11 @@ void PrintableKeys(unsigned char key, int x, int y) {
 
 if((key=='z'|| key=='Z') && gameend){restartgame();
 }
+
+
+
+//=============================================================police car
+if((key=='d'|| key=='D') ){police = true;}
 //===========================================================================
 
   if ( key==' '){
@@ -948,16 +1380,21 @@ if ( key==' '){
 
 
 void Timer(int unused) {
+if (score<=45){
+    // Move the demo car back and forth automatically///============= use score<=45 as it will glitch   
+    demospeed++;
+    if(demospeed>=3){
+    movedemocar();
+demospeed=0;}}
 
-    // Move the demo car back and forth automatically
-//     demospeed++;
-//     if(demospeed>=3){
-//     movedemocar();
-// demospeed=0;}
+
+if (score>45){
+ movedemocar();}
 
 
 
- movedemocar();
+
+
    if(game){
   counttime++;
   if(counttime==10){counttime=0;timeleft--;}
@@ -966,6 +1403,9 @@ void Timer(int unused) {
 
 
    }
+
+  
+  movepolicecar();
 
     // Schedule the next Timer call (100 ms = 0.1 seconds from now)
     glutTimerFunc(100, Timer, 0);
@@ -1072,6 +1512,45 @@ system("pkill mpg123");
 // 3=person
 //4 = drop position
 ///   5= car main
- // 6 ,7= demo car;
-//12 dec 2026
+ // 6 ,7,8,9= demo car;
+//14 dec 2026
 //=============================real///
+
+//ideas  ::::
+//add the trsffic warden when score reach to 85,90,75
+// add in colllision fuction that when it hit to the car our car respawn on the starting condition 14,3
+
+
+
+
+
+
+
+////////car apni ki movement jo ha wo non printable key ma ha
+//   0------------------670
+//   .                    .
+//   .                    .
+//   .                    . 
+//   .                    .
+//   .800..................
+// is tarah ha
+
+//and boxes are made of 40 size 20*20 grid
+
+
+//democar:================
+// made in the draw fuction 
+//move in movedemocar  function 
+///condition are set so the car do not hit other obstacles or the car 
+/// there is a glitch that when car hit to demo car it respawn and due to its previous  condition  
+//  it some time climb slightly to the object 
+// car ki apas ma collision ma condition change karo tu apse ma match nahi honge
+
+
+
+
+// collision 
+// movement
+// function bno
+
+// mainfuel 
