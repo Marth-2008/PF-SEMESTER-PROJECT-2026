@@ -20,6 +20,12 @@
 using namespace std;
 
 
+bool x=false;
+bool x1=false;
+
+
+
+
  int demospeed=0;                     // controlling speed in the time function for demo car
 
  ////// drop count
@@ -84,17 +90,42 @@ int movecount3=0;              //for changing movement of car
 GLuint GetTexture(const char* filename)
 {
     static map<string, GLuint> cache;
-    if (cache.count(filename)) return cache[filename];
+    auto cached = cache.find(filename);
+    if (cached != cache.end()) return cached->second;
 
     FREE_IMAGE_FORMAT fif = FreeImage_GetFileType(filename, 0);
     if (fif == FIF_UNKNOWN) fif = FreeImage_GetFIFFromFilename(filename);
-    if (fif == FIF_UNKNOWN) return 0;
+    if (fif == FIF_UNKNOWN) {
+        cerr << "Unable to determine image format: " << filename << endl;
+        cache[filename] = 0;
+        return 0;
+    }
 
     FIBITMAP* dib = FreeImage_Load(fif, filename);
+    if (!dib) {
+        cerr << "Unable to load image: " << filename << endl;
+        cache[filename] = 0;
+        return 0;
+    }
+
     FIBITMAP* dib32 = FreeImage_ConvertTo32Bits(dib);
+    if (!dib32) {
+        cerr << "Unable to convert image to 32-bit: " << filename << endl;
+        FreeImage_Unload(dib);
+        cache[filename] = 0;
+        return 0;
+    }
+
     int w = FreeImage_GetWidth(dib32);
     int h = FreeImage_GetHeight(dib32);
     BYTE* data = FreeImage_GetBits(dib32);
+    if (w <= 0 || h <= 0 || !data) {
+        cerr << "Image has invalid dimensions or data: " << filename << endl;
+        FreeImage_Unload(dib32);
+        FreeImage_Unload(dib);
+        cache[filename] = 0;
+        return 0;
+    }
 
     GLuint tex = 0;
     glGenTextures(1, &tex);
@@ -113,15 +144,19 @@ void DrawImageFile(const char* filename, float x, float y, float width, float he
     GLuint tex = GetTexture(filename);
     if (tex == 0) return;
 
+    glPushAttrib(GL_COLOR_BUFFER_BIT | GL_ENABLE_BIT | GL_TEXTURE_BIT | GL_CURRENT_BIT);
     glEnable(GL_TEXTURE_2D);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glBindTexture(GL_TEXTURE_2D, tex);
+    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     glBegin(GL_QUADS);
     glTexCoord2f(0, 0); glVertex2f(x, y);
     glTexCoord2f(1, 0); glVertex2f(x + width, y);
     glTexCoord2f(1, 1); glVertex2f(x + width, y + height);
     glTexCoord2f(0, 1); glVertex2f(x, y + height);
     glEnd();
-    glDisable(GL_TEXTURE_2D);
+    glPopAttrib();
 }
 inline void DrawBigString(float x, float y, string str, float* color, float size, float set) {
     glPushMatrix();
@@ -145,7 +180,7 @@ void SetCanvasSize(int width, int height) {
 }
  
   //   ======================================game all logics main start from here  
-void randomno(int &row2x ,int &col2y);
+void randomno(int &x ,int &y);
      
 void arryclear(){
     for( int i =0 ;i<20 ; i++){
@@ -210,7 +245,7 @@ randomno(row5x,col5y);}
   
 //======================================================================person collision cheak
   ///====================================================================person no 1
-    if( ( arr[rowX][colY] == arr[rx][ry] )&& pick==false){       score-=5;
+    if(  arr[rowX][colY] == arr[rx][ry] && pick==false){       score-=5;
     
      
 //     
@@ -585,6 +620,91 @@ int x=row2x,y=col2y;
 
 }  
 
+void build(){
+   static int n,c,v;
+    if(!x){
+        n=rand()% 5;
+          v=rand()%17;  c=5+rand()% 5;
+       
+x=true;
+    }
+              
+for(int i=12 ; i<17 ;i++){
+    for(int j=n  ;j<c ;j++){
+
+
+DrawSquare(i*box,j*box,box,colors[BLACK]);
+DrawSquare(i*box + 10 , j*box +10 , box-20 , colors[WHITE]);
+
+
+            arr[i][j]=1;   }}  
+
+
+          for(int i=n ; i<v ;i++){
+
+DrawSquare(i*box,18*box,box,colors[BLACK]);
+DrawSquare(i*box + 10 , 18*box +10 , box-20 , colors[WHITE]);
+
+
+            arr[i][18]=1;   }
+        
+            
+            //=============
+            for(int i=n ; i<v ;i++){
+
+DrawSquare(i*box,12*box,box,colors[BLACK]);
+DrawSquare(i*box + 10 , 12*box +10 , box-20 , colors[WHITE]);
+
+
+            arr[i][12]=1;   }
+            ////===============
+            for(int i=n ; i<=v ;i++){
+
+DrawSquare(i*box,15*box,box,colors[BLACK]);
+DrawSquare(i*box + 10 , 15*box +10 , box-20 , colors[WHITE]);
+
+
+            arr[i][15]=1;   }
+     //==================================
+      for(int i=n ; i<=v ;i++){
+
+DrawSquare(i*box,6*box,box,colors[BLACK]);
+DrawSquare(i*box + 10 , 6*box +10 , box-20 , colors[WHITE]);
+
+
+            arr[i][6]=1;   }
+            //=================
+             for(int i=n ; i<v ;i++){
+
+DrawSquare(i*box,10*box,box,colors[BLACK]);
+DrawSquare(i*box + 10 , 10*box +10 , box-20 , colors[WHITE]);
+
+
+            arr[i][10]=1;   }
+///==============================================================================
+//========================================================================================
+//=================================
+//  for(int i=n ; i<v ;i++){
+
+// DrawSquare(6*box,i*box,box,colors[BLACK]);
+// DrawSquare(6*box + 10 , i*box +10 , box-20 , colors[WHITE]);
+
+
+//             arr[6][i]=1;   }
+//             for(int i=n ; i<v ;i++){
+
+// DrawSquare(8*box,i*box,box,colors[BLACK]);
+// DrawSquare(8*box + 10 , i*box +10 , box-20 , colors[WHITE]);
+
+
+//             arr[6][i]=1;   }
+                     
+                     
+                     
+                     
+            
+}
+
 void GameDisplay() {
 
 
@@ -650,175 +770,160 @@ glClearColor(0.7, 0.7,0.7, 1.0);
     }
 // //===========================================after this apply object
 
-for(int i=10 ; i<15 ; i++){
+// for(int i=10 ; i<15 ; i++){
         
-            int x = i * box;
-            int y = 15 * box;
-            DrawSquare(x,y,box,colors[BLACK]);
-             DrawSquare(x+10,y+10,box-20,colors[WHITE]);
-            arr[i][15]=1;
-         }
+//             int x = i * box;
+//             int y = 15 * box;
+//             DrawSquare(x,y,box,colors[BLACK]);
+//              DrawSquare(x+10,y+10,box-20,colors[WHITE]);
+//             arr[i][15]=1;
+//          }
 
 
-    for(int i=4 ; i<10 ; i++){
+//     for(int i=4 ; i<10 ; i++){
         
-            int x = i * box;
-            int y = 8 * box;
-            DrawSquare(x,y,box,colors[BLACK]);
-             DrawSquare(x+10,y+10,box-20,colors[WHITE]);
-            arr[i][8]=1;
-    }
+//             int x = i * box;
+//             int y = 8 * box;
+//             DrawSquare(x,y,box,colors[BLACK]);
+//              DrawSquare(x+10,y+10,box-20,colors[WHITE]);
+//             arr[i][8]=1;
+//     }
         
     
    
- for(int i=9 ; i<16 ; i++){
+//  for(int i=9 ; i<16 ; i++){
         
-            int x = i * box;
-            int y = 3 * box;
-            DrawSquare(x,y,box,colors[BLACK]);
-             DrawSquare(x+10,y+10,box-20,colors[WHITE]);
-            arr[i][3]=1;      
-    }
+//             int x = i * box;
+//             int y = 3 * box;
+//             DrawSquare(x,y,box,colors[BLACK]);
+//              DrawSquare(x+10,y+10,box-20,colors[WHITE]);
+//             arr[i][3]=1;      
+//     }
 
 
-    for(int i=8 ; i<14; i++){
+//     for(int i=8 ; i<14; i++){
         
-            int x = i * box;
-            int y = 12 * box;
-            DrawSquare(x,y,box,colors[BLACK]);
-            DrawSquare(x+10,y+10,box-20,colors[WHITE]);
-            arr[i][12]=1;
-             }
+//             int x = i * box;
+//             int y = 12 * box;
+//             DrawSquare(x,y,box,colors[BLACK]);
+//             DrawSquare(x+10,y+10,box-20,colors[WHITE]);
+//             arr[i][12]=1;
+//              }
 
       
- for(int i=5 ; i<13; i++){
+//  for(int i=5 ; i<13; i++){
         
-            int x = 3 * box;
-            int y = i * box;
-            DrawSquare(x,y,box,colors[BLACK]);
-             DrawSquare(x+10,y+10,box-20,colors[WHITE]);
-            arr[3][i]=1; }
+//             int x = 3 * box;
+//             int y = i * box;
+//             DrawSquare(x,y,box,colors[BLACK]);
+//              DrawSquare(x+10,y+10,box-20,colors[WHITE]);
+//             arr[3][i]=1; }
 
 
          
- for(int i=15 ; i<20; i++){
+//  for(int i=15 ; i<20; i++){
         
-            int x = i * box;
-            int y = 4 * box;
-            DrawSquare(x,y,box,colors[BLACK]);
-             DrawSquare(x+10,y+10,box-20,colors[WHITE]);
-             arr[i][4]=1;
- }
+//             int x = i * box;
+//             int y = 4 * box;
+//             DrawSquare(x,y,box,colors[BLACK]);
+//              DrawSquare(x+10,y+10,box-20,colors[WHITE]);
+//              arr[i][4]=1;
+//  }
      
- for(int i=5 ; i<9; i++){
+//  for(int i=5 ; i<9; i++){
         
-            int x = 15 * box;
-            int y = i * box;
-            DrawSquare(x,y,box,colors[BLACK]);
-             DrawSquare(x+10,y+10,box-20,colors[WHITE]);
-            arr[15][i]=1;
-         }
+//             int x = 15 * box;
+//             int y = i * box;
+//             DrawSquare(x,y,box,colors[BLACK]);
+//              DrawSquare(x+10,y+10,box-20,colors[WHITE]);
+//             arr[15][i]=1;
+//          }
  
- for(int i=4 ; i<7; i++){
-    for(int j=9 ;j<13;j++){
+//  for(int i=4 ; i<7; i++){
+//     for(int j=9 ;j<13;j++){
         
-            int x = i * box;
-            int y = j * box;
-            DrawSquare(x,y,box,colors[BLACK]);
-             DrawSquare(x+10,y+10,box-20,colors[WHITE]);
-            arr[i][j]=1; }
-    }
+//             int x = i * box;
+//             int y = j * box;
+//             DrawSquare(x,y,box,colors[BLACK]);
+//              DrawSquare(x+10,y+10,box-20,colors[WHITE]);
+//             arr[i][j]=1; }
+//     }
+
+
+    //==========================================
+    // =======================================
+    //==================================
+
+
+
+
 ///==================boxes
 
-    DrawSquare(18*box,16*box,box,colors[YELLOW]);
- DrawSquare(18*box+10,16*box+10,box-20,colors[ROSY_BROWN]);
+//     DrawSquare(18*box,16*box,box,colors[YELLOW]);
+//  DrawSquare(18*box+10,16*box+10,box-20,colors[ROSY_BROWN]);
 
-            arr[18][16]=2;
+//             arr[18][16]=2;
    
     
-   DrawSquare(7*box,4*box,box,colors[YELLOW]);
-DrawSquare(7*box+10,4*box+10,box-20,colors[ROSY_BROWN]);
-            arr[7][4]=2;
+//    DrawSquare(7*box,4*box,box,colors[YELLOW]);
+// DrawSquare(7*box+10,4*box+10,box-20,colors[ROSY_BROWN]);
+//             arr[7][4]=2;
             
          
-   DrawSquare(7*box,6*box,box,colors[YELLOW]);
- DrawSquare(7*box+10,6*box+10,box-20,colors[ROSY_BROWN]);
+//    DrawSquare(7*box,6*box,box,colors[YELLOW]);
+//  DrawSquare(7*box+10,6*box+10,box-20,colors[ROSY_BROWN]);
 
-            arr[7][6]=2;
+//             arr[7][6]=2;
 
- DrawSquare(3*box,17*box,box,colors[YELLOW]);
-DrawSquare(3*box+10,17*box+10,box-20,colors[ROSY_BROWN]);
-            arr[3][17]=2;
+//  DrawSquare(3*box,17*box,box,colors[YELLOW]);
+// DrawSquare(3*box+10,17*box+10,box-20,colors[ROSY_BROWN]);
+//             arr[3][17]=2;
 
- DrawSquare(15*box,18*box,box,colors[YELLOW]);
-        DrawSquare(15*box+10,18*box+10,box-20,colors[ROSY_BROWN]);
+//  DrawSquare(15*box,18*box,box,colors[YELLOW]);
+//         DrawSquare(15*box+10,18*box+10,box-20,colors[ROSY_BROWN]);
 
-            arr[15][18]=2;     
-
-
+//             arr[15][18]=2;     
 
 
- DrawSquare(18*box,3*box,box,colors[YELLOW]);
- DrawSquare(18*box+10,3*box+10,box-20,colors[ROSY_BROWN]);
-         arr[18][3]=2;
 
-DrawSquare(10*box,16*box,box,colors[YELLOW]);
- DrawSquare(10*box+10,16*box+10,box-20,colors[ROSY_BROWN]);
 
-            arr[10][16]=2;
+//  DrawSquare(18*box,3*box,box,colors[YELLOW]);
+//  DrawSquare(18*box+10,3*box+10,box-20,colors[ROSY_BROWN]);
+//          arr[18][3]=2;
 
-  DrawSquare(2*box,10*box,box,colors[YELLOW]);
- DrawSquare(2*box+10,10*box+10,box-20,colors[ROSY_BROWN]);
+// DrawSquare(10*box,16*box,box,colors[YELLOW]);
+//  DrawSquare(10*box+10,16*box+10,box-20,colors[ROSY_BROWN]);
 
-            arr[2][10]=2;     
+//             arr[10][16]=2;
+
+//   DrawSquare(2*box,10*box,box,colors[YELLOW]);
+//  DrawSquare(2*box+10,10*box+10,box-20,colors[ROSY_BROWN]);
+
+//             arr[2][10]=2;     
            
 
-  DrawSquare(3*box,14*box,box,colors[YELLOW]);
- DrawSquare(3*box+10,14*box+10,box-20,colors[ROSY_BROWN]);
+//   DrawSquare(3*box,14*box,box,colors[YELLOW]);
+//  DrawSquare(3*box+10,14*box+10,box-20,colors[ROSY_BROWN]);
 
-            arr[3][14]=2;  
+//             arr[3][14]=2;  
             
             
-     DrawSquare(2*box,17*box,box,colors[YELLOW]);
- DrawSquare(2*box+10,17*box+10,box-20,colors[ROSY_BROWN]);
+//      DrawSquare(2*box,17*box,box,colors[YELLOW]);
+//  DrawSquare(2*box+10,17*box+10,box-20,colors[ROSY_BROWN]);
 
-            arr[2][17]=2; 
+//             arr[2][17]=2; 
 
-           ///========================================for random obstacles//============
-           //=======================================
-
-//            if(!builtcomplete2){
-//     for(int j=0;j<20;j++){
-//         int r=0,y=0;
-//         randomno(r,y);
-                    
-    
-
-//             arry[r][y]=34;   
-
-    
-// } builtcomplete2=true;}
-// if(hardgame){
-// for(int i=0;i < 20 ; i++){
-//     for(int j=0 ; j< 20; j++){
-
-//   if(arry[i][j]==34){
-//      DrawSquare(i*box,j*box,box,colors[RED]);
-//  DrawSquare(i*box+10,j*box+10,box-20,colors[ROSY_BROWN]);
-
-//             arr[i][j]=2; }    }}}
-            //==============================================================
-
+          
            
-for(int i=0 ; i<3 ;i++){
-    for(int j =0 ;j<3 ;j++){
+// for(int i=0 ; i<3 ;i++){
+//     for(int j =0 ;j<3 ;j++){
 
 
-DrawSquare(i*box,j*box,box,colors[BLACK]);
-DrawSquare(i*box + 10 , j*box +10 , box-20 , colors[WHITE]);
+// DrawSquare(i*box,j*box,box,colors[BLACK]);
+// DrawSquare(i*box + 10 , j*box +10 , box-20 , colors[WHITE]);
 
 
-            arr[i][j]=1;   }}  
+//             arr[i][j]=1;   }}  
 
 
 //=============================================person and drop
@@ -878,8 +983,46 @@ if(pick || pick1 ||pick2){
   
   drawCar();   
    democar();
+ build();
  
-   collisioncar();
+
+ ///========================================for random obstacles//============
+           //=======================================
+
+           if(!builtcomplete2){  // for increasing the number of block
+    for(int j=0;j<150;j++){
+        int r=0,y=0;
+        randomno(r,y);
+                    
+    
+
+            arry[r][y]=34;   
+
+    
+} builtcomplete2=true;}
+
+
+if(hardgame){
+for(int i=0;i < 20 ; i++){
+    for(int j=0 ; j< 20; j++){
+        if(i%2==0 && j%2==0){
+
+  if(arry[i][j]==34){
+//      DrawSquare(i*box,j*box,box,colors[RED]);
+//  DrawSquare(i*box+10,j*box+10,box-20,colors[ROSY_BROWN]);
+
+if(j<=10){
+DrawImageFile("12.png",i*box,j*box,40,40);}       // for random slection of obstacles
+else if(j<=15){DrawImageFile("11.png",i*box,j*box,40,40);}
+else {DrawSquare(i*box,j*box,box,colors[RED]);
+ DrawSquare(i*box+10,j*box+10,box-20,colors[ROSY_BROWN]);
+}
+
+    
+            arr[i][j]=2; }   }
+
+         }}}
+
 
    //===============================================initial value of person and drop
    if(!builtcomplete){
@@ -891,29 +1034,10 @@ randomno(rx1,ry1);
   }
 
 
-   builtcomplete = true;   // now the upper function will not work
+   builtcomplete = true;   // now the upper case will not work will not work
 
-
-           if(!builtcomplete2){
-    for(int j=0;j<20;j++){
-        int r=0,y=0;
-        randomno(r,y);
-                    
-    
-
-            arry[r][y]=34;   
-
-    
-} builtcomplete2=true;}
-if(hardgame){
-for(int i=0;i < 20 ; i++){
-    for(int j=0 ; j< 20; j++){
-
-  if(arry[i][j]==34){
-     DrawSquare(i*box,j*box,box,colors[RED]);
- DrawSquare(i*box+10,j*box+10,box-20,colors[ROSY_BROWN]);
-
-            arr[i][j]=2; }    }}}
+  collisioncar();
+  
 
     glutSwapBuffers();
 }
@@ -1153,6 +1277,7 @@ int main(int argc, char* argv[]) {
     int windowHeight = 840;
 
     InitRandomizer();                              // seed the random number generator
+    FreeImage_Initialise();
     
 
 
@@ -1179,6 +1304,7 @@ glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE, GLUT_ACTION_CONTINUE_EXECUTION);
 glutCloseFunc([]{ system("pkill mpg123"); });
 glutMainLoop();
 system("pkill mpg123");
+FreeImage_DeInitialise();
 
     // Hand control to the library – it will call our functions as needed.
     // This line never returns.
@@ -1186,14 +1312,14 @@ system("pkill mpg123");
 
     return 0;
 }
-void randomno(int &row2x ,int &col2y){
+void randomno(int &x ,int &y){
 
      do{
-      row2x= rand()% 19;
-       col2y= rand()% 19;
-                          }while(arr[row2x][col2y]==1 || arr[row2x][col2y]==2||
-    arr[row2x][col2y]==3 ||     arr[row2x][col2y]==4   ||   arr[row2x][col2y]==5||
-arr[row2x][col2y]==6||arr[row2x][col2y]==7 ||arr[row2x][col2y]==8 ||arr[row2x][col2y]==9);
+      x= rand()% 19;
+       y= rand()% 19;
+                          }while(arr[x][y]==1 || arr[x][y]==2||
+    arr[x][y]==3 ||     arr[x][y]==4   ||   arr[x][y]==5||
+arr[x][y]==6||arr[x][y]==7 ||arr[x][y]==8 ||arr[x][y]==9  );
 
   }
 ////1=buildings
