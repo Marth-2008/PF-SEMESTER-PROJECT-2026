@@ -621,66 +621,114 @@ int x=row2x,y=col2y;
 }  
 
 void build(){
-   static int n,c,v;
+   static int n,c,v,b;
     if(!x){
         n=rand()% 5;
           v=rand()%17;  c=5+rand()% 5;
+          n=rand()% 8;
        
 x=true;
     }
               
-for(int i=12 ; i<17 ;i++){
+for(int i=16 ; i<18 ;i++){
     for(int j=n  ;j<c ;j++){
 
 
-DrawSquare(i*box,j*box,box,colors[BLACK]);
-DrawSquare(i*box + 10 , j*box +10 , box-20 , colors[WHITE]);
+// DrawSquare(i*box,j*box,box,colors[BLACK]);
+// DrawSquare(i*box + 10 , j*box +10 , box-20 , colors[WHITE]);
+ DrawImageFile("44.jpeg",i*box,j*box,40,40);
+
+
+            arr[i][j]=1;   }}  
+
+            for(int i=3 ; i<8 ;i++){
+    for(int j=n  ;j<c ;j++){
+
+
+// DrawSquare(i*box,j*box,box,colors[BLACK]);
+// DrawSquare(i*box + 10 , j*box +10 , box-20 , colors[WHITE]);
+ DrawImageFile("44.jpeg",i*box,j*box,40,40);
 
 
             arr[i][j]=1;   }}  
 
 
-          for(int i=n ; i<v ;i++){
 
-DrawSquare(i*box,18*box,box,colors[BLACK]);
-DrawSquare(i*box + 10 , 18*box +10 , box-20 , colors[WHITE]);
+            for(int i=14 ; i<17 ;i++){
+    for(int j=n  ;j<c ;j++){
 
 
-            arr[i][18]=1;   }
+// DrawSquare(i*box,j*box,box,colors[BLACK]);
+// DrawSquare(i*box + 10 , j*box +10 , box-20 , colors[WHITE]);
+ DrawImageFile("44.jpeg",j*box,i*box,40,40);
+
+
+            arr[j][i]=1;   }}  
+
+
+            for(int i=14 ; i<17 ;i++){
+    for(int j=n  ;j<c ;j++){
+
+
+// DrawSquare(i*box,j*box,box,colors[BLACK]);
+// DrawSquare(i*box + 10 , j*box +10 , box-20 , colors[WHITE]);
+ DrawImageFile("44.jpeg",i*box,j*box,40,40);
+
+
+            arr[i][j]=1;   }}  
+
+
+
+
+
+
+//=====================================================================================================================
+//           for(int i=n ; i<v ;i++){
+
+// // DrawSquare(i*box,n*box,box,colors[BLACK]);
+// // DrawSquare(i*box + 10 , n*box +10 , box-20 , colors[WHITE]);
+//  DrawImageFile("44.jpeg",i*box,n*box,40,40);
+
+
+//             arr[i][n]=2;   }
         
             
-            //=============
-            for(int i=n ; i<v ;i++){
+//             //=============
+//             for(int i=n ; i<v ;i++){
 
-DrawSquare(i*box,12*box,box,colors[BLACK]);
-DrawSquare(i*box + 10 , 12*box +10 , box-20 , colors[WHITE]);
-
-
-            arr[i][12]=1;   }
-            ////===============
-            for(int i=n ; i<=v ;i++){
-
-DrawSquare(i*box,15*box,box,colors[BLACK]);
-DrawSquare(i*box + 10 , 15*box +10 , box-20 , colors[WHITE]);
+// // DrawSquare(i*box,n+2*box,box,colors[BLACK]);
+// // DrawSquare(i*box + 10 , n+2*box +10 , box-20 , colors[WHITE]);
+//  DrawImageFile("44.jpeg",i*box,(n+2)*box,40,40);
 
 
-            arr[i][15]=1;   }
-     //==================================
-      for(int i=n ; i<=v ;i++){
+//             arr[i][n+2]=2;   }
+//             ////===============
+//             for(int i=n ; i<=v ;i++){
 
-DrawSquare(i*box,6*box,box,colors[BLACK]);
-DrawSquare(i*box + 10 , 6*box +10 , box-20 , colors[WHITE]);
-
-
-            arr[i][6]=1;   }
-            //=================
-             for(int i=n ; i<v ;i++){
-
-DrawSquare(i*box,10*box,box,colors[BLACK]);
-DrawSquare(i*box + 10 , 10*box +10 , box-20 , colors[WHITE]);
+// // DrawSquare(i*box,n+5*box,box,colors[BLACK]);
+// // DrawSquare(i*box + 10 , n+5*box +10 , box-20 , colors[WHITE]);
+//  DrawImageFile("44.jpeg",i*box,(n+5)*box,40,40);
 
 
-            arr[i][10]=1;   }
+//             arr[i][n+5]=2;   }
+//      //==================================
+//       for(int i=n ; i<=v ;i++){
+
+// // DrawSquare(i*box,n+7*box,box,colors[BLACK]);
+// // DrawSquare(i*box + 10 , n+7*box +10 , box-20 , colors[WHITE]);
+//  DrawImageFile("44.jpeg",i*box,(n+7)*box,40,40);
+
+
+//             arr[i][n+7]=2;   }
+//             //=================
+//              for(int i=n ; i<v ;i++){
+
+// // DrawSquare(i*box,n+10*box,box,colors[BLACK]);
+// // DrawSquare(i*box + 10 , n+10*box +10 , box-20 , colors[WHITE]);
+//  DrawImageFile("44.jpeg",i*box,(n+10)*box,40,40);
+
+
+//             arr[i][n+10]=2;   }
 ///==============================================================================
 //========================================================================================
 //=================================
@@ -1012,12 +1060,9 @@ for(int i=0;i < 20 ; i++){
 //  DrawSquare(i*box+10,j*box+10,box-20,colors[ROSY_BROWN]);
 
 if(j<=10){
-DrawImageFile("12.png",i*box,j*box,40,40);}       // for random slection of obstacles
+DrawImageFile("45.jpeg",i*box,j*box,40,40);}       // for random slection of obstacles
 else if(j<=15){DrawImageFile("11.png",i*box,j*box,40,40);}
-else {DrawSquare(i*box,j*box,box,colors[RED]);
- DrawSquare(i*box+10,j*box+10,box-20,colors[ROSY_BROWN]);
-}
-
+else {DrawImageFile("44.jpeg",i*box,j*box,40,40);}
     
             arr[i][j]=2; }   }
 
