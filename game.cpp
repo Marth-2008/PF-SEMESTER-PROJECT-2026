@@ -35,7 +35,8 @@ bool hardgame = false;
 bool builtcomplete= false;                 // so first build board complete then in main we give value to pessenger
 bool builtcomplete2= false;
 bool colorsle=false;                           ///  for slecting color of the car
-bool intro=true;                           //// variable for the first  page shown
+// bool intro=true;                           //// variable for the first  page shown
+bool intro=false;  
 bool game=false;
 bool gameend =false;
 
@@ -758,16 +759,16 @@ void GameDisplay() {
 
     //=========================================================================intro to game
 
-if(intro){
+// if(intro){
     
-    glClearColor(0.7, 0.7,0.7, 1.0);
-    glClear(GL_COLOR_BUFFER_BIT);   // apply the background color
+//     glClearColor(0.7, 0.7,0.7, 1.0);
+//     glClear(GL_COLOR_BUFFER_BIT);   // apply the background color
 
-    DrawImageFile("mid.jpeg",0,0,1050,850);
- DrawBigString(290, 790,"PRESS 'S' KEY TO CONTINUE",colors[WHITE],0.2,8);
+//     DrawImageFile("mid.jpeg",0,0,1050,850);
+//  DrawBigString(290, 790,"PRESS 'S' KEY TO CONTINUE",colors[WHITE],0.2,8);
 
-  glutSwapBuffers();
-}
+//   glutSwapBuffers();
+// }
 
 
 
@@ -801,12 +802,18 @@ glClearColor(0.7, 0.7,0.7, 1.0);
      arryclear();                 // clear arry
 
     DrawSquare(0,0,1100,colors[BURLY_WOOD]);
+     float panelColor[] = {0.12f, 0.18f, 0.26f};    // for the colour
+     DrawRectangle(800,0,300,850,panelColor);
+     DrawRectangle(0,800,1100,50,panelColor);
     // Display the player's score in the top-left area
-    DrawBigString(850, 400, "SCORE = " + Num2Str(score), colors[BLACK],0.1,4);
-     DrawBigString(850, 350, "TIME = " + Num2Str(timeleft), colors[BLACK],0.1,4);
-      DrawBigString(850, 200, "Fuel Left = " + Num2Str(fueluse)+" L", colors[BLACK],0.1,4);
-    DrawBigString(810,100,"'Everything seems impossible",colors[RED],0.1,4);
-    DrawBigString(810,50,"until it is done!'",colors[RED],0.1,4);
+    DrawBigString(810, 735, "ON THE ROAD", colors[GOLD],0.13,6);
+    DrawBigString(810, 685, "Stay focused,", colors[LIGHT_STEEL_BLUE],0.09,4);
+    DrawBigString(810, 650, "enjoy the ride.", colors[LIGHT_STEEL_BLUE],0.09,4);
+    DrawBigString(810, 400, "SCORE = " + Num2Str(score), colors[GOLD],0.15,7);
+     DrawBigString(810, 350, "TIME = " + Num2Str(timeleft), colors[LIGHT_STEEL_BLUE],0.12,6);
+      DrawBigString(810, 300, "Fuel Left = " + Num2Str(fueluse)+" L", colors[LIGHT_STEEL_BLUE],0.12,6);
+    DrawBigString(810,100,"'Everything seems impossible",colors[LIGHT_STEEL_BLUE],0.1,5);
+    DrawBigString(810,50,"until it is done!'",colors[LIGHT_STEEL_BLUE],0.1,5);
    
     
     for(int i=0 ; i<20 ; i++){
@@ -978,27 +985,35 @@ glClearColor(0.7, 0.7,0.7, 1.0);
 if(pick==false ){
     
 
-int  personx =(box *rx)+20;
- int persony =(box * ry)+20;
+// int  personx =(box *rx)+20;
+//  int persony =(box * ry)+20;
 
 
-    DrawCircle(personx,persony , 20, colors[BLUE]);
-    DrawCircle(personx,persony , 10, colors[YELLOW]);
+    // DrawCircle(personx,persony , 20, colors[BLUE]);
+    // DrawCircle(personx,persony , 10, colors[YELLOW]);
+
+int  personx =(box *rx);
+ int persony = (box * ry);
+ DrawImageFile("doramon1.jpeg",personx,persony,40,40);
+    
     arr[rx][ry]=3;
  } 
  //===================================================p2
 if(pick1==false ){
     
 
-int  personx1 =(box *rx1)+20;
- int persony1 =(box * ry1)+20;
-//  int  personx1 =(box *rx1);
-//  int persony1 =(box * ry1);
+// int  personx1 =(box *rx1)+20;
+//  int persony1 =(box * ry1)+20;
 
 
 //    DrawImageFile("doramon.jpeg",personx1,persony1,40,40);
-    DrawCircle(personx1,persony1 , 20, colors[BLUE]);
-    DrawCircle(personx1,persony1 , 10, colors[YELLOW]);
+    // DrawCircle(personx1,persony1 , 20, colors[BLUE]);
+    // DrawCircle(personx1,persony1 , 10, colors[YELLOW]);
+     int  personx1 =(box *rx1);
+ int persony1 =(box * ry1);
+  DrawImageFile("doramon1.jpeg",personx1,persony1,40,40);
+    
+
     arr[rx1][ry1]=3;
  } 
 
@@ -1006,12 +1021,19 @@ int  personx1 =(box *rx1)+20;
 if(pick2==false ){
     
 
-int  personx2 =(box *rx2)+20;
- int persony2 =(box * ry2)+20;
+// int  personx2 =(box *rx2)+20;
+//  int persony2 =(box * ry2)+20;
 
 
-    DrawCircle(personx2,persony2 , 20, colors[BLUE]);
-    DrawCircle(personx2,persony2 , 10, colors[YELLOW]);
+    // DrawCircle(personx2,persony2 , 20, colors[BLUE]);
+    // DrawCircle(personx2,persony2 , 10, colors[YELLOW]);
+
+int  personx2 =(box *rx2);
+ int persony2 =(box * ry2);
+
+
+     DrawImageFile("doramon1.jpeg",personx2,persony2,40,40);
+    
     arr[rx2][ry2]=3;
  } 
 
@@ -1019,8 +1041,9 @@ int  personx2 =(box *rx2)+20;
 if(pick || pick1 ||pick2){
    
     
-     DrawSquare(dropx * box, dropy * box, 40, colors[GREEN]);
-      DrawCircle((dropx * box)+20, (dropy * box)+20, 10, colors[BLACK]);
+    //  DrawSquare(dropx * box, dropy * box, 40, colors[GREEN]);
+    //   DrawCircle((dropx * box)+20, (dropy * box)+20, 10, colors[BLACK]);
+    DrawImageFile("drop2.jpeg",dropx*box,dropy*box,40,40);
       arr[dropx][dropy]=4;
       OnePersonCar=true;             // when drop position made so the one person is ture in car
       
@@ -1038,7 +1061,7 @@ if(pick || pick1 ||pick2){
            //=======================================
 
            if(!builtcomplete2){  // for increasing the number of block
-    for(int j=0;j<150;j++){
+    for(int j=0;j<200;j++){
         int r=0,y=0;
         randomno(r,y);
                     
@@ -1050,10 +1073,11 @@ if(pick || pick1 ||pick2){
 } builtcomplete2=true;}
 
 
-if(hardgame){
-for(int i=0;i < 20 ; i++){
-    for(int j=0 ; j< 20; j++){
-        if(i%2==0 && j%2==0){
+// if(hardgame){
+for(int i=1;i < 19 ; i++){
+    for(int j=1 ; j< 19; j++){
+        
+        if(i%2==0 && j%2==0 ){
 
   if(arry[i][j]==34){
 //      DrawSquare(i*box,j*box,box,colors[RED]);
@@ -1066,7 +1090,7 @@ else {DrawImageFile("44.jpeg",i*box,j*box,40,40);}
     
             arr[i][j]=2; }   }
 
-         }}}
+         }}
 
 
    //===============================================initial value of person and drop
@@ -1177,7 +1201,7 @@ void NonPrintableKeys(int key, int x, int y) {
 void PrintableKeys(unsigned char key, int x, int y) {
 
 
-    if(key=='s'|| key=='S'){intro=false;}
+    // if(key=='s'|| key=='S'){intro=false;}
 
      // Press Escape (ASCII 27) to close the game
      
@@ -1417,3 +1441,11 @@ arr[x][y]==6||arr[x][y]==7 ||arr[x][y]==8 ||arr[x][y]==9  );
 //   chart at side fuel,person pick waiting,score and time,image render, file name entry ,yelllow car points
 //  speed logic,person increase
 // 20 dec 2026
+
+
+//  file handling .. 20 minites
+// yellow car score add ..20 minits
+///    image render if it can ..1 hour 
+//  set the grid so it has must at least the minimum requirnment 2 hous
+
+23 dec 2026
