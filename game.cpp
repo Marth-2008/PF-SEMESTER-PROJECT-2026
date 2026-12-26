@@ -1588,7 +1588,7 @@ arr[x][y]==6||arr[x][y]==7 ||arr[x][y]==8 ||arr[x][y]==9  );
 ///    image render if it can ..1 hour 
 //  set the grid so it has must at least the minimum requirnment 2 hous
 
-// 23 dec 2026
+// 23 dec 2026                                                              
 
 
 //26 dec
