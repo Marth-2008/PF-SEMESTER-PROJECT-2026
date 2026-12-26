@@ -221,25 +221,36 @@ if(gameend==false){
 
 //======================================================================car collision cheak
 
-    if(arr[rowX][colY] ==arr[row2x][col2y] && dropcount>=3 ){      score-=5;
+    if(arr[rowX][colY] ==arr[row2x][col2y] && dropcount>=3 ){      
+        if(color =="red") {score-=3;}
+        else{score-=2;}
    
 randomno(row2x,col2y);}  ///for generating random cordinates for the car
    //===============================================cccc2
  
  
-   if(arr[rowX][colY] ==arr[row3x][col3y]  && dropcount>=5){      score-=5;
+   if(arr[rowX][colY] ==arr[row3x][col3y]  && dropcount>=5){      
+    if(color =="red") {score-=3;}
+        else{score-=2;}
+   
    
 randomno(row3x,col3y);}
 
   ////==========================================================car 3
 
-   if(arr[rowX][colY] ==arr[row4x][col4y]  && dropcount>=7){      score-=5;
+   if(arr[rowX][colY] ==arr[row4x][col4y]  && dropcount>=7){      
+    if(color =="red") {score-=3;}
+        else{score-=2;}
+   
    
     
 randomno(row4x,col4y);}
    
 //=====================================================================================car4
- if(arr[rowX][colY] ==arr[row5x][col5y]  && dropcount>=9){      score-=5;
+ if(arr[rowX][colY] ==arr[row5x][col5y]  && dropcount>=9){      
+    if(color =="red") {score-=3;}
+        else{score-=2;}
+   
    
     
 randomno(row5x,col5y);}
@@ -248,8 +259,7 @@ randomno(row5x,col5y);}
   ///====================================================================person no 1
     if(  arr[rowX][colY] == arr[rx][ry] && pick==false){       score-=5;
     
-     
-//     
+          
 
   randomno(rx,ry);
   }
@@ -1085,7 +1095,7 @@ for(int i=1;i < 19 ; i++){
 
 if(j<=10){
 DrawImageFile("45.jpeg",i*box,j*box,40,40);}       // for random slection of obstacles
-else if(j<=15){DrawImageFile("11.png",i*box,j*box,40,40);}
+else if(j<=15){DrawImageFile("45.jpeg",i*box,j*box,40,40);}
 else {DrawImageFile("44.jpeg",i*box,j*box,40,40);}
     
             arr[i][j]=2; }   }
@@ -1143,8 +1153,10 @@ glClearColor(0.2, 0.2,0.2, 1.0);
 }
 
 void NonPrintableKeys(int key, int x, int y) {
+
   
-   if(gameend==false){
+   if(gameend==false){           /// so the game not change when win or loss
+    
     int rowx=rowX,coly=colY;                   ////for cheaking future movement
    
     if (key == GLUT_KEY_LEFT ) {
@@ -1186,9 +1198,13 @@ void NonPrintableKeys(int key, int x, int y) {
 
     }
     ////======================================box collision
-    if (arr[rowx][coly]==2){score-=2;}   //  boxes
+    if (arr[rowx][coly]==2){                       //  boxes
 
-    //======================================for fuel
+        if(color =="red") {score-=2;}
+        else{score-=4;}
+   
+    }   
+    //======================================for fuel here 
       if(fuelcount>=4){fuelcount = 0;fueluse--;}
    
 
@@ -1421,7 +1437,7 @@ arr[x][y]==6||arr[x][y]==7 ||arr[x][y]==8 ||arr[x][y]==9  );
 
 //and boxes are made of 40 size 20*20 grid
 
-
+///  16 dec 2026
 //democar:================
 // made in the draw fuction 
 //move in movedemocar  function 
@@ -1448,4 +1464,4 @@ arr[x][y]==6||arr[x][y]==7 ||arr[x][y]==8 ||arr[x][y]==9  );
 ///    image render if it can ..1 hour 
 //  set the grid so it has must at least the minimum requirnment 2 hous
 
-23 dec 2026
+// 23 dec 2026
