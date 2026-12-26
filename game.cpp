@@ -35,8 +35,8 @@ bool hardgame = false;
 bool builtcomplete= false;                 // so first build board complete then in main we give value to pessenger
 bool builtcomplete2= false;
 bool colorsle=false;                           ///  for slecting color of the car
-// bool intro=true;                           //// variable for the first  page shown
-bool intro=false;  
+bool intro=true;                           //// variable for the first  page shown
+
 bool game=false;
 bool gameend =false;
 
@@ -65,20 +65,28 @@ bool drop2 = false;
 bool pick =false;
 bool pick1 =false;
 bool pick2 =false;
+bool pick3 =false;
 
  int arry[20][20]={};
 
 int rx,ry;                      //     for the person
 int rx1,ry1;
 int rx2,ry2;
+int rx3,ry3;
 int dropx,dropy;               ////    drop position
 
 int colY=19 , rowX=0;          ///     for main car location
 
- int col2y=14,row2x=13;        ///     demo car four location
- int col3y=14,row3x=13;
- int col4y=14,row4x=13;
- int col5y=14,row5x=13;
+//  int col2y=14,row2x=13;        ///     demo car four location
+//  int col3y=14,row3x=13;
+//  int col4y=14,row4x=13;
+//  int col5y=14,row5x=13;
+
+ int col2y,row2x;        ///     demo car four location random
+ int col3y,row3x;
+ int col4y,row4x;
+ int col5y,row5x;
+ 
  
 int movecount=0;               //for changing movement of car
 int movecount1=0;              //for changing movement of car
@@ -182,7 +190,7 @@ void SetCanvasSize(int width, int height) {
  
   //   ======================================game all logics main start from here  
 void randomno(int &x ,int &y);
-     
+
 void arryclear(){
     for( int i =0 ;i<20 ; i++){
         for( int j= 0 ; j < 20; j++){
@@ -190,6 +198,79 @@ void arryclear(){
         }
     }
 }
+
+void restart(){
+    
+score = 0;              // initial score
+//=========================================== 
+
+ x=false;
+x1=false;
+
+
+
+  demospeed=0;                     // controlling speed in the time function for demo car
+
+ ////// drop count
+  dropcount = 1;               ///  counting drop of passenger
+  hardgame = false;
+ builtcomplete= false;                 // so first build board complete then in main we give value to pessenger
+ builtcomplete2= false;
+ colorsle=false;                           ///  for slecting color of the car
+ intro=true;                           //// variable for the first  page shown
+ game=false;
+ gameend =false;
+
+
+
+  fueluse=150;
+  fuelcount=0;
+
+ counttime=0;                              //for the time in game
+  timeleft=180;
+  
+/// =====================================control the movement bool
+ OnePersonCar = false;     //   use so one person in car can stay
+movingLeft = true,movingup=false;
+ movingLeft1 = true,movingup1=false;     
+ movingLeft2 = true,movingup2=false;
+ movingLeft3 = true,movingup3=false;
+/// ==================================   for pick and drop of person
+ drop = false;
+ drop1 = false;
+ drop2 = false;
+ pick =false;
+ pick1 =false;
+ pick2 =false;
+
+ 
+
+ rx,ry;                      //     for the person
+ rx1,ry1;
+ rx2,ry2;
+ dropx,dropy;               ////    drop position
+
+ colY=19 , rowX=0;          ///     for main car location
+
+  col2y=14,row2x=13;        ///     demo car four location
+  col3y=14,row3x=13;
+  col4y=14,row4x=13;
+ col5y=14,row5x=13;
+  movecount=0;               //for changing movement of car
+ movecount1=0;              //for changing movement of car
+ movecount2=0;              //for changing movement of car
+ movecount3=0;              //for changing movement of car
+   arryclear();
+// so the boxes or obstacal remove previous storing history
+   for( int i =0 ;i<20 ; i++){
+        for( int j= 0 ; j < 20; j++){
+            arry[i][j]=0;
+        }
+    }
+
+}
+     
+
 
 void drawCar() {
     // DrawSquare(rowX * box, colY * box, 40, colors[GREEN]);
@@ -277,7 +358,16 @@ if(  arr[rowX][colY] == arr[rx2][ry2] && pick2==false){       score-=5;
     
      
     randomno(rx2,ry2);
-  }}
+  }
+//===========================================================================person no4 
+
+//======================================================================person no3
+if(  arr[rowX][colY] == arr[rx3][ry3] && pick3==false){       score-=5;
+    
+     
+    randomno(rx3,ry3);
+  }
+}
 }
 
  void DemoCarBuild(int &car2x,int &car2y){
@@ -569,8 +659,8 @@ int x=row2x,y=col2y;
         
 
         if ( x3-1<0|| arr[x3-1][y3]==1  ||  arr[x3-1][y3]==2 || arr[x3-1][y3]==3  || arr[x3-1][y3]==4
-         || arr[x3-1][y3]==5 || arr[x3-1][y3]==6 ||arr[x3+1][y3]==7 ||arr[x3+1][y3]==8
-        ||arr[x3+1][y3]==9) {
+         || arr[x3-1][y3]==5 || arr[x3-1][y3]==6 ||arr[x3-1][y3]==7 ||arr[x3-1][y3]==8
+        ||arr[x3-1][y3]==9) {
             
           
           
@@ -634,8 +724,8 @@ int x=row2x,y=col2y;
 void build(){
    static int n,c,v,b;
     if(!x){
-        n=rand()% 5;
-          v=rand()%17;  c=5+rand()% 5;
+        n=rand()% 4;
+          v=rand()%17;  c=n+3+rand()% 4;
           n=rand()% 8;
        
 x=true;
@@ -769,16 +859,16 @@ void GameDisplay() {
 
     //=========================================================================intro to game
 
-// if(intro){
+if(intro){
     
-//     glClearColor(0.7, 0.7,0.7, 1.0);
-//     glClear(GL_COLOR_BUFFER_BIT);   // apply the background color
+    glClearColor(0.7, 0.7,0.7, 1.0);
+    glClear(GL_COLOR_BUFFER_BIT);   // apply the background color
 
-//     DrawImageFile("mid.jpeg",0,0,1050,850);
-//  DrawBigString(290, 790,"PRESS 'S' KEY TO CONTINUE",colors[WHITE],0.2,8);
+    DrawImageFile("mid.jpeg",0,0,1050,850);
+ DrawBigString(290, 790,"PRESS 'S' KEY TO CONTINUE",colors[WHITE],0.2,8);
 
-//   glutSwapBuffers();
-// }
+  glutSwapBuffers();
+}
 
 
 
@@ -1046,9 +1136,27 @@ int  personx2 =(box *rx2);
     
     arr[rx2][ry2]=3;
  } 
+ if(pick3==false ){
+    
+
+int  personx3 =(box *rx3)+20;
+ int persony3 =(box * ry3)+20;
 
 
-if(pick || pick1 ||pick2){
+    DrawCircle(personx3,persony3 , 20, colors[BLUE]);
+    DrawCircle(personx3,persony3 , 10, colors[YELLOW]);
+
+// int  personx3 =(box *rx3);
+//  int persony3 =(box * ry3);
+
+
+//      DrawImageFile("doramon1.jpeg",personx3,persony3,40,40);
+    
+    arr[rx3][ry3]=3;
+ } 
+
+
+if(pick || pick1 ||pick2 || pick3){
    
     
     //  DrawSquare(dropx * box, dropy * box, 40, colors[GREEN]);
@@ -1105,10 +1213,19 @@ else {DrawImageFile("44.jpeg",i*box,j*box,40,40);}
 
    //===============================================initial value of person and drop
    if(!builtcomplete){
+    //for the person
 randomno(dropx,dropy);
 randomno(rx,ry);
 randomno(rx1,ry1);
  randomno(rx2,ry2);
+  randomno(rx3,ry3);
+//    for demo cars
+randomno(col2y,row2x);
+randomno(col3y,row3x);
+randomno(col4y,row4x);
+randomno(col5y,row5x);
+ 
+ 
 
   }
 
@@ -1193,10 +1310,13 @@ void NonPrintableKeys(int key, int x, int y) {
        
         coly --;         // move car down
 
+      
   if(coly>=0 && arr[rowx][coly]!=1 && arr[rowx][coly]!=2 ){ colY -= 1;fuelcount++;}
   
 
     }
+     //==================================================================  collision and fuel 
+
     ////======================================box collision
     if (arr[rowx][coly]==2){                       //  boxes
 
@@ -1215,25 +1335,38 @@ void NonPrintableKeys(int key, int x, int y) {
 }
 
 void PrintableKeys(unsigned char key, int x, int y) {
+ 
+    if(key=='z'|| key=='Z'){restart();}
 
 
-    // if(key=='s'|| key=='S'){intro=false;}
+    if(key=='s'|| key=='S'){intro=false;}
 
      // Press Escape (ASCII 27) to close the game
-     
-    if(key=='q'|| key=='Q'  ){gameend=true;}
+     if(game && gameend==false){
+    if(key=='q'|| key=='Q'  ){gameend=true;}}
     if (key == 27) {
         exit(0);
     }
-///  variale so car colour can be slect at the first
+///  variable so car colour can be slect at the first
 
     if(colorsle){
     if(key=='a'|| key =='A'){game=true;}
     }
 
-  if(game==false){
+  if(game==false && intro==false){
+    
   if(key=='r' || key =='R'){color="red"; colorsle= true;}
   if(key=='y'|| key=='Y'){color="yellow"; colorsle =true;}
+
+  // for random colour slection  in the game
+
+  if(key=='t'|| key=='T'){
+     int random;
+    random=rand()%2;
+    if (random==1){color="yellow";}
+       else{color="red";}
+     colorsle =true;}
+  
   }
 
 if((key=='d'|| key=='D') && game){hardgame= true;
@@ -1302,6 +1435,29 @@ if ( key==' ' ){
    randomno(rx2,ry2);
     }
 }
+
+
+//==============================================================================p4
+if ( key==' ' ){
+    
+        if(abs( rowX-rx3)<2 && abs(colY-ry3)<2 && pick2==false && OnePersonCar == false) {
+            pick3=true;}
+        
+ 
+
+   else if(  pick3 &&  rowX==dropx && colY==dropy){ 
+        pick3 = false;
+        
+
+        score+=10;
+        dropcount++;
+        OnePersonCar=false;
+
+   randomno(dropx,dropy);
+   randomno(rx3,ry3);
+    }
+}
+
 }
  glutPostRedisplay();
    }
@@ -1314,8 +1470,8 @@ void Timer(int unused) {
     if(demospeed>=8 && dropcount<=9){        ///logic is that the game run 10 time per second so we
     movedemocar();                             //  move car initially when game run 8 time
 if(dropcount<5){demospeed=0;}                 // and changing demo speed to change speed as drop increases
-if(dropcount<7){demospeed=3;}
-if(dropcount<=9){demospeed=6;}
+else if(dropcount<7){demospeed=3;}
+else if(dropcount<=9){demospeed=6;}
 
 
 
@@ -1332,7 +1488,7 @@ if (dropcount>9){
   if(counttime==10){counttime=0;timeleft--;}         // we simple decrement the time left by 1 and set variable to 0
   if(timeleft<=0){gameend=true;}                   // when time left is ==0 then game over
     if(score>=100){gameend=true;}               /// to increase cpp calculation i use the score condition on winning game here
-
+    else if(score<-50){gameend=true;}
 
    }
 
@@ -1400,8 +1556,8 @@ FreeImage_DeInitialise();
 void randomno(int &x ,int &y){
 
      do{
-      x= rand()% 19;
-       y= rand()% 19;
+      x= rand()% 20;
+       y= rand()% 20;
                           }while(arr[x][y]==1 || arr[x][y]==2||
     arr[x][y]==3 ||     arr[x][y]==4   ||   arr[x][y]==5||
 arr[x][y]==6||arr[x][y]==7 ||arr[x][y]==8 ||arr[x][y]==9  );
@@ -1465,3 +1621,9 @@ arr[x][y]==6||arr[x][y]==7 ||arr[x][y]==8 ||arr[x][y]==9  );
 //  set the grid so it has must at least the minimum requirnment 2 hous
 
 // 23 dec 2026
+
+//26 dec
+// random map variable m
+//passenger one more 
+// start random colour and there should be an intro     done
+//   last comment and correct name s for the display game variable
